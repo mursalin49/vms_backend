@@ -2,9 +2,12 @@ package com.stark.vms.service;
 import com.stark.vms.entity.Vehicle;
 import com.stark.vms.payload.VehicleRequest;
 import com.stark.vms.payload.VehicleResponse;
+import com.stark.vms.entity.VehicleStatus;
+import com.stark.vms.payload.PageResponse;
 import com.stark.vms.repository.VehicleRepository;
 import com.stark.vms.exception.DuplicateVehicleException;
 import com.stark.vms.exception.NotFoundException;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +21,16 @@ public class VehicleService {
     @Transactional(readOnly = true)
     public List<VehicleResponse> list() {
         return repo.findAll(Sort.by("id")).stream().map(VehicleResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<VehicleResponse> search(String query, VehicleStatus status, String type,
+                                                String company, Pageable pageable) {
+        String normalizedQuery = query == null || query.isBlank() ? null : query.trim();
+        String normalizedType = type == null || type.isBlank() ? null : type.trim();
+        String normalizedCompany = company == null || company.isBlank() ? null : company.trim();
+        return PageResponse.from(repo.search(normalizedQuery, status, normalizedType, normalizedCompany, pageable)
+                .map(VehicleResponse::from));
     }
 
     @Transactional(readOnly = true)

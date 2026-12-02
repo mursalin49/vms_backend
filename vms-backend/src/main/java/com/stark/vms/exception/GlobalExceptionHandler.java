@@ -26,8 +26,18 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(DataIntegrityViolationException.class)   // race condition on unique constraint
     public ResponseEntity<Map<String, Object>> integrity(DataIntegrityViolationException e) {
-        String m = new DuplicateVehicleException().getMessage();
-        return body(HttpStatus.CONFLICT, m, Map.of("vehicleNumber", m));
+        String details = e.getMostSpecificCause().getMessage();
+        if (details != null && details.toLowerCase().contains("uk_vehicles_vehicle_number")) {
+            String message = new DuplicateVehicleException().getMessage();
+            return body(HttpStatus.CONFLICT, message, Map.of("vehicleNumber", message));
+        }
+        if (details != null && details.toLowerCase().contains("fk_documents_vehicle")) {
+            return body(HttpStatus.CONFLICT, "Delete vehicle documents before deleting the vehicle", null);
+        }
+        if (details != null && details.toLowerCase().contains("fk_maintenance_vehicle")) {
+            return body(HttpStatus.CONFLICT, "A vehicle with maintenance history cannot be deleted", null);
+        }
+        return body(HttpStatus.CONFLICT, "A record with the same unique value already exists", null);
     }
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> notFound(NotFoundException e) {

@@ -26,10 +26,27 @@ Set SEED_SAMPLE_DATA=false to skip the 5 sample vehicles.
 POST   /api/auth/login      {email,password} -> {token,email} | 400 | 401
 GET    /api/vehicles
 GET    /api/vehicles/{id}
+GET    /api/vehicles/search?query=&status=&type=&company=&page=0&size=10
 POST   /api/vehicles        -> 201 | 400 (fieldErrors) | 409 duplicate vehicleNumber
 PUT    /api/vehicles/{id}   -> 200 | 404 | 409
-DELETE /api/vehicles/{id}   -> 204 | 404
+DELETE /api/vehicles/{id}   -> 204 | 404 | 409 if documents or maintenance history exist
+GET/POST /api/drivers       -> list / create (supports assignedVehicleId)
+PUT/DELETE /api/drivers/{id}
+GET/POST /api/maintenance   -> list (optional vehicleId) / create
+GET    /api/vehicles/{id}/documents
+POST   /api/vehicles/{id}/documents (multipart: type, expiryDate, file)
+GET    /api/documents?expiringOnly=true
+GET    /api/documents/{id}/file
+DELETE /api/documents/{id}
+GET    /api/dashboard
+GET    /api/reports/maintenance-costs?from=YYYY-MM-DD&to=YYYY-MM-DD
+GET    /api/notifications
+PUT    /api/notifications/{id}/read | /api/notifications/read-all
+GET/PUT /api/profile
+GET/PUT /api/settings/notifications
 All except login need  Authorization: Bearer <token>.
+
+Document uploads accept PDF/JPEG/PNG/WebP files up to 10 MB and are stored on local disk (`UPLOAD_DIR`, defaults to `./uploads`). Docker Compose uses a persistent volume at `/app/uploads`. Download links use the authenticated `GET /api/documents/{id}/file` endpoint.
 
 ## Architecture
 controller (HTTP) -> service (business rules, transactions) -> repository (Spring Data JPA) -> MySQL

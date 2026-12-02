@@ -20,7 +20,17 @@ public class DataSeeder implements CommandLineRunner {
     @Override public void run(String... args) {
         // Authorized user is created from the backend on first start (no public sign-up)
         String email = adminEmail.trim().toLowerCase();
-        if (users.findByEmail(email).isEmpty()) users.save(new AppUser(email, enc.encode(adminPassword)));
+        if (users.findByEmail(email).isEmpty()) {
+            AppUser admin = new AppUser(email, enc.encode(adminPassword));
+            admin.setDisplayName("Admin");
+            users.save(admin);
+        } else {
+            AppUser admin = users.findByEmail(email).orElseThrow();
+            if (admin.getDisplayName().isBlank()) {
+                admin.setDisplayName("Admin");
+                users.save(admin);
+            }
+        }
         if (seedSampleData && vehicles.count() == 0) {
             add("DHK-METRO-1021", "Stark Logistics", "Truck", "Tata", "Prima", VehicleStatus.ACTIVE);
             add("DHK-METRO-2044", "Stark Transport", "Van", "Toyota", "HiAce", VehicleStatus.ACTIVE);

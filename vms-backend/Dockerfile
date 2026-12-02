@@ -11,6 +11,7 @@ FROM eclipse-temurin:17-jre
 RUN addgroup --system spring && adduser --system --ingroup spring spring
 WORKDIR /app
 COPY --from=build /workspace/target/*.jar app.jar
+RUN mkdir -p /app/uploads && chown -R spring:spring /app/uploads
 USER spring
 EXPOSE 8080
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"

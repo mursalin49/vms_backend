@@ -1,5 +1,8 @@
 .env
 target/
+uploads/
 .idea/
 *.iml
 .vscode/
+# Java crash logs
+hs_err_pid*.log

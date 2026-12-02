@@ -36,8 +36,12 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@starkgroup.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-StrongPassword123}
       SEED_SAMPLE_DATA: ${SEED_SAMPLE_DATA:-true}
+      UPLOAD_DIR: /app/uploads
     ports:
       - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
 
 volumes:
   mysql_data:
+  uploads:
